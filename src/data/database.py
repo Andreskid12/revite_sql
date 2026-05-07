@@ -21,8 +21,17 @@ class DatabaseConnection:
 
     def _inicializar(self):
         """Abre la conexión y crea las tablas si no existen"""
-        _BASE = os.path.dirname(__file__)
-        _DB   = os.path.join(_BASE, "transporte.db")
+        # Intenta usar la carpeta raíz del proyecto, si no, usa la carpeta del usuario
+        if hasattr(os, 'getcwd'):
+            _BASE = os.getcwd()
+        else:
+            _BASE = os.path.expanduser("~")
+        
+        # Crea la carpeta 'data' si no existe
+        data_dir = os.path.join(_BASE, "data")
+        os.makedirs(data_dir, exist_ok=True)
+        
+        _DB = os.path.join(data_dir, "transporte.db")
         self._conexion = sqlite3.connect(_DB, check_same_thread=False)
         self._conexion.row_factory = sqlite3.Row  # devuelve filas como dict
         self._crear_tablas()
@@ -151,16 +160,16 @@ def guardar_reserva(reserva: Reserva):
     db.execute("""
         INSERT OR REPLACE INTO reservas
         (id_ticket, nombre_dueno_vehiculo, horario_salida,
-         sector_destino, cedula_cliente, placa_carro, estado, fecha)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         sector_destino, cedula_cliente, placa_carro, maleta, estado, fecha)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         reserva.get_ticket(),
         reserva.get_dueno(),
         reserva.get_horario(),
         reserva.get_sector(),
         reserva.get_cedula_reserva(),
-        reserva.get_maleta(),
         reserva.get_placa(),
+        reserva.get_maleta(),
         reserva.get_estado(),
         reserva.get_fecha(),
     ))
